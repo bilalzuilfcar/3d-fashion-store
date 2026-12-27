@@ -1,0 +1,7 @@
+'use client';
+import {Canvas} from '@react-three/fiber';
+import {OrbitControls} from '@react-three/drei';
+type Product={id:string;name:string;color:string};
+export default function Showroom({products,onSelect}:{products:Product[];onSelect:(id:string)=>void}){
+return <Canvas camera={{position:[0,3.5,8],fov:50}} fallback={<p>3D is unavailable. Use the catalogue below.</p>}><color attach="background" args={['#e6dfd2']}/><ambientLight intensity={1.4}/><directionalLight position={[4,7,5]} intensity={2}/><mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[18,18]}/><meshStandardMaterial color="#c9bba7"/></mesh><mesh position={[0,2,-4]}><boxGeometry args={[12,4,0.2]}/><meshStandardMaterial color="#f4eee4"/></mesh>{products.map((p,i)=><group key={p.id} position={[(i-1)*2.8,0,0]} onClick={e=>{e.stopPropagation();onSelect(p.id)}}><mesh position={[0,0.25,0]}><cylinderGeometry args={[0.85,0.85,0.5,48]}/><meshStandardMaterial color="#eee5d5"/></mesh><mesh position={[0,1.5,0]}><cylinderGeometry args={[0.4,0.65,1.7,32]}/><meshStandardMaterial color={p.color} roughness={0.85}/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[0.22,24,24]}/><meshStandardMaterial color="#a28d75"/></mesh></group>)}<OrbitControls target={[0,1.3,0]} minDistance={4} maxDistance={13} maxPolarAngle={Math.PI/2.05}/></Canvas>
+}
