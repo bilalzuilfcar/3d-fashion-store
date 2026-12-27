@@ -1,15 +1,21 @@
 'use client';
+import {useMemo} from 'react';
+import {DataTexture,RGBAFormat,RepeatWrapping,SRGBColorSpace} from 'three';
 import {Canvas} from '@react-three/fiber';
-import {OrbitControls} from '@react-three/drei';
+import {OrbitControls,Html} from '@react-three/drei';
 type Product={id:string;name:string;color:string};
 type Vec=[number,number,number];
-function Block({at,size,color,glow=false}:{at:Vec;size:Vec;color:string;glow?:boolean}){return <mesh position={at} castShadow receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} roughness={0.8} emissive={glow?color:'#000000'} emissiveIntensity={glow?1.5:0}/></mesh>}
+function Block({at,size,color,glow=false}:{at:Vec;size:Vec;color:string;glow?:boolean}){const texture=useMemo(()=>{if(glow||!['#eae1d3','#70543d','#c5b49c'].includes(color))return undefined;const n=128;const data=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4;const v=Math.round(220+18*Math.sin(x*.8+Math.sin(y*.07)*2)+8*Math.sin(x*2.7+y*1.3));data.set([v,v,v,255],i)}const t=new DataTexture(data,n,n,RGBAFormat);t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(3,2);t.colorSpace=SRGBColorSpace;t.needsUpdate=true;return t},[color,glow]);return <mesh position={at} castShadow receiveShadow><boxGeometry args={size}/><meshStandardMaterial map={texture} color={color} roughness={0.8} emissive={glow?color:'#000000'} emissiveIntensity={glow?1.5:0}/></mesh>}
 export default function Showroom({products,onSelect}:{products:Product[];onSelect:(id:string)=>void}){
 return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,2.4,7.8],fov:55}} fallback={<p>3D unavailable. Browse the collection below.</p>}><color attach="background" args={['#eae1d3']}/><ambientLight intensity={1.1}/><directionalLight position={[-4,6,5]} intensity={2.4} castShadow shadow-mapSize={[1024,1024]}/><pointLight position={[0,3.6,-2.5]} color="#ffe0ae" intensity={22}/>
 <Block at={[0,-0.12,0]} size={[12,.24,14]} color="#c5b49c"/><Block at={[0,2,-4]} size={[12,4,.2]} color="#c9b69d"/><Block at={[0,2,-3.65]} size={[6.8,4,.45]} color="#eae1d3"/><Block at={[0,3.94,-3.35]} size={[6.8,.05,.08]} color="#fff1ce" glow/><Block at={[0,.07,-3.35]} size={[6.8,.05,.08]} color="#fff1ce" glow/>
-<Block at={[5.9,2,0]} size={[.2,4,8]} color="#d8c9b5"/><Block at={[-5.9,2,0]} size={[.2,4,8]} color="#c5b49c"/>
+<Block at={[5.9,2,0]} size={[.2,4,8]} color="#d8c9b5"/><group>{[-3,-1,1,3].map(z=><group key={z}><mesh position={[-5.9,2,z]}><boxGeometry args={[.08,3.8,1.95]}/><meshPhysicalMaterial color="#b6c8c5" transparent opacity={.32} roughness={.12}/></mesh><Block at={[-5.85,2,z-1]} size={[.12,4,.07]} color="#252420"/></group>)}</group>
+<Html position={[0,3.35,-3.35]} transform distanceFactor={5} occlude><span style={{fontFamily:'Georgia,serif',letterSpacing:8,color:'#806746',fontSize:24,whiteSpace:'nowrap'}}>LUMINA</span></Html>
+{[-3,3].map(x=><group key={x}><Block at={[x,3.9,0]} size={[.07,.06,7]} color="#252420"/>{[-2,0,2].map(z=><group key={z}><Block at={[x,3.78,z]} size={[.14,.2,.14]} color="#252420"/><pointLight position={[x,3.6,z]} color="#ffe4c2" intensity={5}/></group>)}</group>)}
+{[0,1,2].map(i=><Block key={i} at={[-3.8,1.36+i*.1,2]} size={[.75,.09,.5]} color={['#c5b49c','#70543d','#eae1d3'][i]}/>)}
+
 {[.4,1.4,2.4,3.4].map(y=><group key={y}><Block at={[4.4,y,-3.4]} size={[1.7,.1,.85]} color="#70543d"/><Block at={[4.4,y+.08,-3.02]} size={[1.5,.025,.035]} color="#ffe4b0" glow/></group>)}
 <Block at={[0,2.85,-2.95]} size={[5.8,.055,.055]} color="#94785a"/><Block at={[-3.8,.65,2]} size={[2.3,1.3,1.3]} color="#d8c9b5"/><Block at={[3.8,.32,2]} size={[2.4,.64,1.2]} color="#c5b49c"/>
-{products.map((p,i)=><group key={p.id} position={[(i-(products.length-1)/2)*1.6,0,-2.85]} onClick={e=>{e.stopPropagation();onSelect(p.id)}}><Block at={[0,2.65,0]} size={[.65,.045,.08]} color="#70543d"/><mesh position={[0,1.85,0]} castShadow><cylinderGeometry args={[.32,.46,1.5,32]}/><meshStandardMaterial color={p.color} roughness={.95}/></mesh>{[-1,1].map(side=><mesh key={side} position={[side*.39,1.9,0]} rotation={[0,0,side*.15]} castShadow><capsuleGeometry args={[.13,.8,4,12]}/><meshStandardMaterial color={p.color}/></mesh>)}</group>)}
+{products.map((p,i)=><group key={p.id} position={[(i-(products.length-1)/2)*1.6,0,-2.85]} onClick={e=>{e.stopPropagation();onSelect(p.id)}}><Html position={[0,1.1,.55]} center><button style={{background:'#f5efe6',padding:'6px 10px',whiteSpace:'nowrap',fontSize:12}} onClick={()=>onSelect(p.id)}>{p.name}</button></Html><Block at={[0,2.65,0]} size={[.65,.045,.08]} color="#70543d"/><mesh position={[0,1.85,0]} castShadow><cylinderGeometry args={[.32,.46,1.5,32]}/><meshStandardMaterial color={p.color} roughness={.95}/></mesh>{[-1,1].map(side=><mesh key={side} position={[side*.39,1.9,0]} rotation={[0,0,side*.15]} castShadow><capsuleGeometry args={[.13,.8,4,12]}/><meshStandardMaterial color={p.color}/></mesh>)}</group>)}
 <OrbitControls target={[0,1.8,-1.4]} minDistance={3} maxDistance={9} minAzimuthAngle={-.55} maxAzimuthAngle={.55} maxPolarAngle={Math.PI/2.05} enablePan={false}/></Canvas>
 }
